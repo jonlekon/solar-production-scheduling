@@ -5,7 +5,7 @@ Ein fiktiver Industriebetrieb plant am Vortag, wann und auf welcher Maschine sei
 
 Die Auftragsdaten kommen aus einer Excel-Tabelle, die fiktive Aufträge enthält. Für den historischen Vergleich dienen die bundesweiten Photovoltaik-Zeitreihen von SMARD als skalierte Referenzprofile für die fiktive Anlage. [SMARD-Marktdaten der Bundesnetzagentur](https://www.smard.de/home/downloadcenter/download-marktdaten/)
 
-![Produktionspläne und Netzbezug am 23. Juni 2025](docs/plan_comparison_2025-06-23.png)
+![Produktionspläne und Netzbezug am 23. Juni 2025](docs/plan_comparison_2025-06-29.png)
 ## Ergebnisse des Backtests
 
 Auf **39 Testtagen vom 23. Juni bis 31. Juli 2025** senkte die Planung mit Day-ahead-Punktprognose die Netzstromkosten gegenüber der Liefertermin-Heuristik um **rund 75 %**. Beide Szenariovarianten sparten gegenüber der Punktprognose zusätzlich **0,21 €** über den gesamten Zeitraum.
@@ -46,8 +46,9 @@ Der Planungshorizont besteht aus Slots $t=0,\ldots,T-1$ der Länge $\Delta$ in S
 Startet der Auftrag zum Zeitpunkt $s$, belegt er die Slots $s$ bis $s+p_{jm}-1$. Er ist zum Zeitpunkt $s+p_{jm}$ fertig. Damit lautet die Menge zulässiger Maschinen-Startzeit-Paare:
 
 $$
-F_j=\{(m,s):m\in M_j,\ s\in\{0,\ldots,T-1\},\
-r_j\le s,\ s+p_{jm}\le\min(d_j,T)\}.
+F_j= \lbrace (m,s):m\in M_j,\ s\in\lbrace0,\ldots,T-1
+\rbrace,\
+r_j\le s,\ s+p_{jm}\le\min(d_j,T) \rbrace.
 $$
 
 ### Liefertermin-Heuristik
@@ -63,29 +64,28 @@ So lässt sich für jeden Testtag der Anteil aller Aufträge ausweisen, die die 
 
 ### Gemeinsame Nebenbedingungen der MILPs
 
-Die zeitindizierte Variable $x_{jms}\in\{0,1\}$ gibt an, ob Auftrag $j$ auf Maschine $m$ in Slot $s$ startet. Variablen werden nur für $(m,s)\in F_j$ angelegt. Der zeitindizierte Ansatz folgt einer klassischen Formulierung für eine Maschine. Hier erhält die Startvariable zusätzlich einen Maschinenindex. [Sousa und Wolsey (1992), *Mathematical Programming*](https://link.springer.com/article/10.1007/BF01586059)
+Die zeitindizierte Variable $x_{jms}\in\lbrace0,1
+ \rbrace $ gibt an, ob Auftrag $j$ auf Maschine $m$ in Slot $s$ startet. Variablen werden nur für $(m,s)\in F_j$ angelegt. Der zeitindizierte Ansatz folgt einer klassischen Formulierung für eine Maschine. Hier erhält die Startvariable zusätzlich einen Maschinenindex. [Sousa und Wolsey (1992), *Mathematical Programming*](https://link.springer.com/article/10.1007/BF01586059)
 
 Jeder Auftrag startet genau einmal. In jedem Slot kann jede Maschine höchstens einen laufenden Auftrag bearbeiten.
 
 $$
 \begin{aligned}
 \sum_{(m,s)\in F_j}x_{jms} &= 1 && \forall j,\\
-\sum_j \sum_{\substack{s:\,(m,s)\in F_j\\s\le t<s+p_{jm}}} x_{jms}
-&\le 1 && \forall m,t.
+\sum_j \sum_{s\in S_{jmt}}x_{jms} &\le 1 && \forall m,t.
 \end{aligned}
 $$
 
 Die gesamte Maschinenlast in Slot $t$ in kW ist
 
-$$
-L_t(x)=
-\sum_j\sum_{\substack{(m,s)\in F_j\\s\le t<s+p_{jm}}}
-q_{jm}x_{jms}.
-$$
+```math
+L_t(x)=\sum_j \sum_{(m,s)\in F_j,\;s\leq t<s+p_{jm}} q_{jm}x_{jms}.
+```
 
 ### Deterministisches MILP mit Day-ahead-Punktprognose
 
-Sei $\widehat v_t$ die Day-ahead-Punktprognose der verfügbaren PV-Leistung in kW. Das Modell verwendet kontinuierliche Variablen $g_t$ für den Netzbezug in kW. PV-Überschüsse haben im Modell keinen Erlös. Der Betrieb hat keinen Speicher. Bei positivem Strompreis gilt im Optimum $g_t=\max\{0,L_t(x)-\widehat v_t\}$.
+Sei $\widehat v_t$ die Day-ahead-Punktprognose der verfügbaren PV-Leistung in kW. Das Modell verwendet kontinuierliche Variablen $g_t$ für den Netzbezug in kW. PV-Überschüsse haben im Modell keinen Erlös. Der Betrieb hat keinen Speicher. Bei positivem Strompreis gilt im Optimum $g_t=\max\lbrace0,L_t(x)-\widehat v_t
+\rbrace$.
 
 $$
 \begin{aligned}
@@ -103,7 +103,8 @@ zusammen mit den Produktionsbedingungen. In der ersten Version ist $c_t$ über d
 Die Szenarioerzeugung orientiert sich an der residualbasierten *Sample Average Approximation* von Kannan, Bayraksan und Luedtke. In unserer vereinfachten Anwendung verwenden wir die Day-ahead-Punktprognose von SMARD und addieren für jedes Szenario $\omega$ den beobachteten Fehlervektor eines historischen Tages $e^\omega=v^{\mathrm{Ist,\,hist}}-\widehat v^{\mathrm{hist}}$. Negative PV-Leistungen setzen wir auf null. Die $N$ Szenarien sind gleich gewichtet ($\pi_\omega=1/N$). [Kannan, Bayraksan und Luedtke (2025), *Data-Driven Sample Average Approximation with Covariate Information*, Operations Research, 73(6), 3245–3259](https://doi.org/10.1287/opre.2020.0533)
 
 $$
-v^\omega_t=\max\{0,\widehat v_t+e^\omega_t\}.
+v^\omega_t=\max\lbrace0,\widehat v_t+e^\omega_t
+\rbrace.
 $$
 
 Für die Szenarien kommen nur historische Tage infrage, deren Prognosen und Istwerte zum Planungszeitpunkt bereits vorliegen. Wir übernehmen jeweils die Fehlerstunden eines Tages gemeinsam. Dadurch behalten sie ihre Zuordnung zu den Tageszeiten und den innerhalb dieses Tages beobachteten Verlauf. Die zweite Szenariovariante wählt die acht Tage mit dem kleinsten RMSE zwischen der damaligen und der aktuellen Day-ahead-Prognose über die Schichtstunden. Für die Modellierung von PV-Prognosefehlern als zeitlich zusammenhängende Verläufe siehe [Golestaneh, Pinson und Gooi (2016), *Applied Energy*](https://ideas.repec.org/a/eee/appene/v176y2016icp80-91.html).
@@ -151,7 +152,8 @@ Die SMARD-Viertelstundenwerte werden zu Stundenwerten aggregiert. Prognosen und 
 Für jeden Testtag wird zuerst mit den am Vortag verfügbaren Daten geplant. Anschließend wird die tatsächliche PV-Leistung $v_t^{\mathrm{Ist}}$ für den festgelegten Plan eingesetzt. Daraus ergeben sich die Netzleistung und die Kennzahlen:
 
 $$
-g_t^{\mathrm{Ist}}=\max\{0,L_t(x)-v_t^{\mathrm{Ist}}\},\qquad
+g_t^{\mathrm{Ist}}=\max\lbrace0,L_t(x)-v_t^{\mathrm{Ist}}
+\rbrace,\qquad
 K^{\mathrm{Ist}}=\Delta\sum_t c_tg_t^{\mathrm{Ist}},\qquad
 P_{\max}^{\mathrm{Ist}}=\max_t g_t^{\mathrm{Ist}}.
 $$
@@ -177,7 +179,7 @@ Das Skript verwendet standardmäßig [den Tagesauftragssatz](data/orders/Auftrae
 - **Residualbasierte Szenarien.** Kannan, R., Bayraksan, G. & Luedtke, J. R. (2025). *Data-Driven Sample Average Approximation with Covariate Information*. Operations Research, 73(6), 3245–3259. [DOI](https://doi.org/10.1287/opre.2020.0533)
 - **PV-Prognosefehler als Trajektorien.** Golestaneh, F., Pinson, P. & Gooi, H. B. (2016). *Generation and evaluation of space–time trajectories of photovoltaic power*. Applied Energy, 176, 80–91. [DOI](https://doi.org/10.1016/j.apenergy.2016.05.025)
 - **Zweistufige stochastische Optimierung.** Birge, J. R. & Louveaux, F. (2011). *Introduction to Stochastic Programming*, Kapitel 5, *Two-Stage Recourse Problems*. Springer. [DOI](https://doi.org/10.1007/978-1-4614-0237-4_5)
-=======
+
+
 # solar-production-scheduling
 Production Scheduling under Solar Uncertainty A day-ahead comparison of due-date heuristics, deterministic MILP, and scenario-based optimization.
->>>>>>> origin/main
