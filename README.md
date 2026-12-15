@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Produktionsplanung bei unsicherer Solarleistung
 
 Ein fiktiver Industriebetrieb plant am Vortag, wann und auf welcher Maschine seine Aufträge bearbeitet werden. Die PV-Anlage deckt einen Teil der Maschinenlast, der Rest kommt aus dem Stromnetz. Das Projekt untersucht, wie sich der Produktionsplan und seine im Rückblick berechneten Kosten verändern, wenn die Planung historische PV-Prognosefehler berücksichtigt.
@@ -175,3 +176,7 @@ Das Skript verwendet standardmäßig [den Tagesauftragssatz](data/orders/Auftrae
 - **Residualbasierte Szenarien.** Kannan, R., Bayraksan, G. & Luedtke, J. R. (2025). *Data-Driven Sample Average Approximation with Covariate Information*. Operations Research, 73(6), 3245–3259. [DOI](https://doi.org/10.1287/opre.2020.0533)
 - **PV-Prognosefehler als Trajektorien.** Golestaneh, F., Pinson, P. & Gooi, H. B. (2016). *Generation and evaluation of space–time trajectories of photovoltaic power*. Applied Energy, 176, 80–91. [DOI](https://doi.org/10.1016/j.apenergy.2016.05.025)
 - **Zweistufige stochastische Optimierung.** Birge, J. R. & Louveaux, F. (2011). *Introduction to Stochastic Programming*, Kapitel 5, *Two-Stage Recourse Problems*. Springer. [DOI](https://doi.org/10.1007/978-1-4614-0237-4_5)
+=======
+# solar-production-scheduling
+Production Scheduling under Solar Uncertainty A day-ahead comparison of due-date heuristics, deterministic MILP, and scenario-based optimization.
+>>>>>>> origin/main
