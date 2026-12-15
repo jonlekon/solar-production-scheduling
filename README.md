@@ -2,7 +2,22 @@
 
 Ein fiktiver Industriebetrieb plant am Vortag, wann und auf welcher Maschine seine Aufträge bearbeitet werden. Die PV-Anlage deckt einen Teil der Maschinenlast, der Rest kommt aus dem Stromnetz. Das Projekt untersucht, wie sich der Produktionsplan und seine im Rückblick berechneten Kosten verändern, wenn die Planung historische PV-Prognosefehler berücksichtigt.
 
-Die Auftragsdaten kommen aus einer Excel-Tabelle. Für den geplanten historischen Vergleich dienen die bundesweiten Photovoltaik-Zeitreihen von SMARD als skalierte Referenzprofile für die fiktive Anlage. [SMARD-Marktdaten der Bundesnetzagentur](https://www.smard.de/home/downloadcenter/download-marktdaten/)
+Die Auftragsdaten kommen aus einer Excel-Tabelle. Für den historischen Vergleich dienen die bundesweiten Photovoltaik-Zeitreihen von SMARD als skalierte Referenzprofile für die fiktive Anlage. [SMARD-Marktdaten der Bundesnetzagentur](https://www.smard.de/home/downloadcenter/download-marktdaten/)
+
+## Ergebnisse des Backtests
+
+Auf **39 Testtagen vom 23. Juni bis 31. Juli 2025** senkte die Planung mit Day-ahead-Punktprognose die Netzstromkosten gegenüber der Liefertermin-Heuristik um **rund 75 %**. Beide Szenariovarianten sparten gegenüber der Punktprognose zusätzlich **0,21 €** über den gesamten Zeitraum.
+
+| Verfahren | Netzbezug gesamt | Netzstromkosten gesamt | Höchste stündliche Netzleistung | Fristgerecht |
+|---|---:|---:|---:|---:|
+| Liefertermin-Heuristik | 1.171,48 kWh | 351,44 € | 17,85 kW | 312/312 |
+| GGZ mit Day-ahead-Punktprognose | 291,84 kWh | 87,55 € | 10,18 kW | 312/312 |
+| GGZ mit allen historischen Szenarien | 291,13 kWh | 87,34 € | 10,18 kW | 312/312 |
+| GGZ mit acht ähnlichen Prognoseprofilen | 291,13 kWh | 87,34 € | 10,18 kW | 312/312 |
+
+Damit sind alle 39 Tage direkt vergleichbar. Gegenüber der Punktprognose waren beide Szenariovarianten jeweils an vier Tagen günstiger, an einem Tag teurer und an 34 Tagen innerhalb eines halben Cents gleichauf. Die [Ergebnisdatei](results/backtest_daily.csv) enthält die 156 Tageswerte mit je einer Zeile pro Verfahren und Tag.
+
+**Modellwahl für diesen Anwendungsfall.** Das GGZ-Modell mit Punktprognose ist der Standard. Der zusätzliche Kostenvorteil der Szenariomodelle beträgt in diesem Lauf rund 0,24 % gegenüber der Punktprognose. Beide Varianten erreichen dieselbe höchste Netzleistung. Die Ergebnisse beziehen sich auf acht fiktive Aufträge, einen konstanten Strompreis und ein skaliertes deutschlandweites PV-Profil. Der Backtest misst damit den Nutzen für diese Planungsinstanz und diesen Sommerzeitraum.
 
 ## Modelle
 
@@ -10,7 +25,8 @@ Die Auftragsdaten kommen aus einer Excel-Tabelle. Für den geplanten historische
 |---|---|---|
 | Liefertermin-Heuristik | Aufträge und Maschinen | Aufträge mit frühem Liefertermin zuerst einplanen |
 | Deterministisches MILP | Zusätzlich eine Day-ahead-Punktprognose der PV-Leistung | Netzstromkosten unter der Punktprognose minimieren |
-| Stochastisches MILP | Zusätzlich mehrere gewichtete PV-Szenarien | Erwartete Netzstromkosten über die Szenarien minimieren |
+| Stochastisches MILP mit allen historischen Szenarien | Punktprognose und Fehlerprofile aller zulässigen historischen Tage | Erwartete Netzstromkosten über die Szenarien minimieren |
+| Stochastisches MILP mit ähnlichen Prognoseprofilen | Punktprognose und Fehlerprofile der acht Tage mit der ähnlichsten Day-ahead-Kurve | Erwartete Netzstromkosten über die ausgewählten Szenarien minimieren |
 
 ### Gemeinsames Planungsproblem
 
@@ -88,7 +104,7 @@ $$
 v^\omega_t=\max\{0,\widehat v_t+e^\omega_t\}.
 $$
 
-Für die Szenarien kommen nur historische Tage infrage, deren Prognosen und Istwerte zum Planungszeitpunkt bereits vorliegen. Wir übernehmen jeweils die Fehlerstunden eines Tages gemeinsam. Dadurch behalten sie ihre Zuordnung zu den Tageszeiten und den innerhalb dieses Tages beobachteten Verlauf. Für die Modellierung von PV-Prognosefehlern als zeitlich zusammenhängende Verläufe siehe [Golestaneh, Pinson und Gooi (2016), *Applied Energy*](https://ideas.repec.org/a/eee/appene/v176y2016icp80-91.html).
+Für die Szenarien kommen nur historische Tage infrage, deren Prognosen und Istwerte zum Planungszeitpunkt bereits vorliegen. Wir übernehmen jeweils die Fehlerstunden eines Tages gemeinsam. Dadurch behalten sie ihre Zuordnung zu den Tageszeiten und den innerhalb dieses Tages beobachteten Verlauf. Die zweite Szenariovariante wählt die acht Tage mit dem kleinsten RMSE zwischen der damaligen und der aktuellen Day-ahead-Prognose über die Schichtstunden. Für die Modellierung von PV-Prognosefehlern als zeitlich zusammenhängende Verläufe siehe [Golestaneh, Pinson und Gooi (2016), *Applied Energy*](https://ideas.repec.org/a/eee/appene/v176y2016icp80-91.html).
 
 In der ersten Stufe legt der Betrieb Maschinen und Startzeiten fest. Diese Variablen $x$ gelten für alle Szenarien. In der zweiten Stufe ergibt sich für jedes Szenario ein eigener Netzbezug $g_{t\omega}$. Die Zielfunktion sind die erwarteten Netzstromkosten. [Birge und Louveaux (2011), *Introduction to Stochastic Programming*, Kapitel 5](https://link.springer.com/book/10.1007/978-1-4614-0237-4)
 
@@ -126,6 +142,10 @@ Die Punktprognose legt den stromintensiven Auftrag A in den Slot mit der höchst
 
 ### Historische Auswertung
 
+Der Auftragssatz ist an allen Testtagen gleich. Die beiden Maschinen stehen von 08:00 bis 17:00 Uhr zur Verfügung. Der angenommene Netzstromtarif beträgt 0,30 €/kWh. Die historischen Fehlerprofile stammen vom 1. Januar bis 22. Juni 2025. Der unmittelbare Vortag wird als zeitlicher Puffer ausgeschlossen. Damit sind am ersten Testtag 172 historische Profile zulässig, an den übrigen Tagen 173.
+
+Die SMARD-Viertelstundenwerte werden zu Stundenwerten aggregiert. Prognosen und Istwerte werden mit demselben Faktor auf die fiktive Anlage skaliert. Die höchste prognostizierte Stundenleistung im historischen Zeitraum entspricht dabei einer Referenzleistung von 14 kW.
+
 Für jeden Testtag wird zuerst mit den am Vortag verfügbaren Daten geplant. Anschließend wird die tatsächliche PV-Leistung $v_t^{\mathrm{Ist}}$ für den festgelegten Plan eingesetzt. Daraus ergeben sich die Netzleistung und die Kennzahlen:
 
 $$
@@ -135,3 +155,23 @@ P_{\max}^{\mathrm{Ist}}=\max_t g_t^{\mathrm{Ist}}.
 $$
 
 Berichtet werden Netzstromkosten, maximale Netzleistung pro Slot und der Anteil fristgerecht eingeplanter Aufträge. Die Planbarkeit aller Aufträge wird pro Verfahren ausgewiesen. Für den direkten Kostenvergleich zählen Tage, an denen alle Verfahren sämtliche Aufträge eingeplant haben. So gehen ausgelassene Aufträge bei der Heuristik nicht als Kostenvorteil in den Vergleich ein.
+
+## Backtest ausführen
+
+Führe die folgenden Befehle im Projektordner unter Windows PowerShell aus.
+
+```powershell
+python -m pip install openpyxl scipy matplotlib
+python .\src\backtest_planning.py
+```
+
+Das Skript verwendet standardmäßig [den Tagesauftragssatz](data/orders/Auftraege_Tagesplanung.xlsx) und [das erweiterte PV-Profil](data/pv/pv_hourly_2025_jan_jul.csv). Es schreibt die Ergebnisse nach `results/backtest_daily.csv`. Die gemischt-ganzzahligen Modelle werden mit [SciPy, `scipy.optimize.milp`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html) gelöst.
+
+## Quellen
+
+- **PV-Daten.** Bundesnetzagentur | SMARD.de. *Marktdaten*, Kategorien „Prognostizierte Erzeugung Day-Ahead – Photovoltaik“ und „Realisierte Erzeugung – Photovoltaik“ für Deutschland. Lizenz CC BY 4.0. Projektbearbeitung umfasst Stundenaggregation und Skalierung. [Marktdaten](https://www.smard.de/home/downloadcenter/download-marktdaten/) · [Lizenz und Namensnennung](https://www.smard.de/home/datennutzung)
+- **Liefertermin-Heuristik.** Shakhlevich, N. V. *Basic Scheduling Algorithms for Single Machine Problems: Due-Date Scheduling*, Abschnitt 1 zur Earliest-Due-Date-Regel. [Vorlesungsunterlagen](https://www.stern.nyu.edu/om/faculty/pinedo/scheduling/shakhlevich/handout04.pdf#page=1)
+- **Zeitindizierte Startvariablen.** Sousa, J. P. & Wolsey, L. A. (1992). *A time indexed formulation of non-preemptive single machine scheduling problems*. Mathematical Programming, 54, 353–367. [DOI](https://doi.org/10.1007/BF01586059)
+- **Residualbasierte Szenarien.** Kannan, R., Bayraksan, G. & Luedtke, J. R. (2025). *Data-Driven Sample Average Approximation with Covariate Information*. Operations Research, 73(6), 3245–3259. [DOI](https://doi.org/10.1287/opre.2020.0533)
+- **PV-Prognosefehler als Trajektorien.** Golestaneh, F., Pinson, P. & Gooi, H. B. (2016). *Generation and evaluation of space–time trajectories of photovoltaic power*. Applied Energy, 176, 80–91. [DOI](https://doi.org/10.1016/j.apenergy.2016.05.025)
+- **Zweistufige stochastische Optimierung.** Birge, J. R. & Louveaux, F. (2011). *Introduction to Stochastic Programming*, Kapitel 5, *Two-Stage Recourse Problems*. Springer. [DOI](https://doi.org/10.1007/978-1-4614-0237-4_5)
