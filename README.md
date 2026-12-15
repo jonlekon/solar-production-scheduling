@@ -1,10 +1,11 @@
-<<<<<<< HEAD
+
 # Produktionsplanung bei unsicherer Solarleistung
 
 Ein fiktiver Industriebetrieb plant am Vortag, wann und auf welcher Maschine seine Aufträge bearbeitet werden. Die PV-Anlage deckt einen Teil der Maschinenlast, der Rest kommt aus dem Stromnetz. Das Projekt untersucht, wie sich der Produktionsplan und seine im Rückblick berechneten Kosten verändern, wenn die Planung historische PV-Prognosefehler berücksichtigt.
 
-Die Auftragsdaten kommen aus einer Excel-Tabelle. Für den historischen Vergleich dienen die bundesweiten Photovoltaik-Zeitreihen von SMARD als skalierte Referenzprofile für die fiktive Anlage. [SMARD-Marktdaten der Bundesnetzagentur](https://www.smard.de/home/downloadcenter/download-marktdaten/)
+Die Auftragsdaten kommen aus einer Excel-Tabelle, die fiktive Aufträge enthält. Für den historischen Vergleich dienen die bundesweiten Photovoltaik-Zeitreihen von SMARD als skalierte Referenzprofile für die fiktive Anlage. [SMARD-Marktdaten der Bundesnetzagentur](https://www.smard.de/home/downloadcenter/download-marktdaten/)
 
+![Produktionspläne und Netzbezug am 23. Juni 2025](docs/plan_comparison_2025-06-23.png)
 ## Ergebnisse des Backtests
 
 Auf **39 Testtagen vom 23. Juni bis 31. Juli 2025** senkte die Planung mit Day-ahead-Punktprognose die Netzstromkosten gegenüber der Liefertermin-Heuristik um **rund 75 %**. Beide Szenariovarianten sparten gegenüber der Punktprognose zusätzlich **0,21 €** über den gesamten Zeitraum.
