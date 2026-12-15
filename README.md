@@ -48,7 +48,7 @@ Startet der Auftrag zum Zeitpunkt $s$, belegt er die Slots $s$ bis $s+p_{jm}-1$.
 $$
 F_j= \lbrace (m,s):m\in M_j,\ s\in\lbrace0,\ldots,T-1
 \rbrace,\
-r_j\le s,\ s+p_{jm}\le\min(d_j,T) \rbrace.
+r_j\le s,\ s+p_{jm}\le \min(d_j,T) \rbrace.
 $$
 
 ### Liefertermin-Heuristik
@@ -79,7 +79,7 @@ $$
 Die gesamte Maschinenlast in Slot $t$ in kW ist
 
 ```math
-L_t(x)=\sum_j \sum_{(m,s)\in F_j,\;s\leq t<s+p_{jm}} q_{jm}x_{jms}.
+L_t(x)=\sum_j \sum_{(m,s)\in F_j,\; s\leq t\lt s+p_{jm}} q_{jm}\,x_{jms}.
 ```
 
 ### Deterministisches MILP mit Day-ahead-Punktprognose
