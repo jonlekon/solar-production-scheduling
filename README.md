@@ -64,8 +64,7 @@ So lässt sich für jeden Testtag der Anteil aller Aufträge ausweisen, die die 
 
 ### Gemeinsame Nebenbedingungen der MILPs
 
-Die zeitindizierte Variable $x_{jms}\in\lbrace0,1
- \rbrace $ gibt an, ob Auftrag $j$ auf Maschine $m$ in Slot $s$ startet. Variablen werden nur für $(m,s)\in F_j$ angelegt. Der zeitindizierte Ansatz folgt einer klassischen Formulierung für eine Maschine. Hier erhält die Startvariable zusätzlich einen Maschinenindex. [Sousa und Wolsey (1992), *Mathematical Programming*](https://link.springer.com/article/10.1007/BF01586059)
+Die zeitindizierte Variable $x_{jms}\in\lbrace0,1\rbrace$ gibt an, ob Auftrag $j$ auf Maschine $m$ in Slot $s$ startet. Variablen werden nur für $(m,s)\in F_j$ angelegt. Der zeitindizierte Ansatz folgt einer klassischen Formulierung für eine Maschine. Hier erhält die Startvariable zusätzlich einen Maschinenindex. [Sousa und Wolsey (1992), *Mathematical Programming*](https://link.springer.com/article/10.1007/BF01586059)
 
 Jeder Auftrag startet genau einmal. In jedem Slot kann jede Maschine höchstens einen laufenden Auftrag bearbeiten.
 
